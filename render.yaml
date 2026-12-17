@@ -3,27 +3,26 @@
 # Accès protégé par jeton Bearer par utilisateur. Avant le premier déploiement, sur votre PC :
 #   hellowork-mcp users add moi
 # puis copier la ligne « moi=<empreinte> » affichée dans HELLOWORK_USERS (jamais le jeton lui-même).
-# Le disque persistant (offre payante) conserve la base SQLite. Sans disque (offre gratuite),
-# l'historique est perdu à chaque redémarrage : retirer « disk » et passer « plan: free ».
+# Offre gratuite : le service s'endort après une période sans requête et la base SQLite
+# (dans /tmp) est effacée à chaque redémarrage. Les jetons de HELLOWORK_USERS, eux, sont
+# rechargés à chaque démarrage. Pour garder l'historique : « plan: starter » (payant) et un disque :
+#   disk: { name: hellowork-data, mountPath: /var/data, sizeGB: 1 }  avec HELLOWORK_MCP_DATA_DIR=/var/data
 services:
   - type: web
     name: hellowork-mcp
     runtime: rust
     rootDir: rust
-    plan: starter
+    plan: free
     buildCommand: cargo build --release --locked
     startCommand: ./target/release/hellowork-mcp start --mode http
     healthCheckPath: /healthz
-    disk:
-      name: hellowork-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: HELLOWORK_HOST
         value: 0.0.0.0
       - key: HELLOWORK_MCP_DATA_DIR
-        value: /var/data
+        value: /tmp/hellowork-mcp
       - key: HELLOWORK_USERS
         sync: false
+      # Secret HMAC des webhooks, généré par Render (visible dans l'onglet Environment du service).
       - key: HELLOWORK_WEBHOOK_SECRET
-        sync: false
+        generateValue: true
