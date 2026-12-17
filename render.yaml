@@ -1,12 +1,29 @@
 # Blueprint Render : https://render.com/docs/blueprint-spec
-# Crée un service web Docker accessible en HTTPS. Au déploiement, Render demande HELLOWORK_MCP_PATH :
-# choisir un chemin long et aléatoire, par exemple /mcp-7f3a9c2e51b84d0f.
+# Service web Rust natif (sans Docker) : mode HTTP de Hellowork MCP, MCP sur /mcp, sonde /healthz.
+# Accès protégé par jeton Bearer par utilisateur. Avant le premier déploiement, sur votre PC :
+#   hellowork-mcp users add moi
+# puis copier la ligne « moi=<empreinte> » affichée dans HELLOWORK_USERS (jamais le jeton lui-même).
+# Le disque persistant (offre payante) conserve la base SQLite. Sans disque (offre gratuite),
+# l'historique est perdu à chaque redémarrage : retirer « disk » et passer « plan: free ».
 services:
   - type: web
     name: hellowork-mcp
-    runtime: docker
-    plan: free
+    runtime: rust
+    rootDir: rust
+    plan: starter
+    buildCommand: cargo build --release --locked
+    startCommand: ./target/release/hellowork-mcp start --mode http
     healthCheckPath: /healthz
+    disk:
+      name: hellowork-data
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
-      - key: HELLOWORK_MCP_PATH
+      - key: HELLOWORK_HOST
+        value: 0.0.0.0
+      - key: HELLOWORK_MCP_DATA_DIR
+        value: /var/data
+      - key: HELLOWORK_USERS
+        sync: false
+      - key: HELLOWORK_WEBHOOK_SECRET
         sync: false

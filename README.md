@@ -8,6 +8,8 @@ Serveur [MCP](https://modelcontextprotocol.io) qui permet à un agent IA (Claude
 
 Version 1.1.0. Licence MIT. English summary at the end of this file.
 
+> Version 2.0 en Rust (dossier `rust/`, en validation) : un seul programme sans Python ni Docker, modes Local, HTTP multi-utilisateur avec jeton d'accès, et Hybride. Guide : [docs/RUST.md](docs/RUST.md). Audit et état de la migration : [docs/MIGRATION.md](docs/MIGRATION.md). La version Python ci-dessous reste disponible.
+
 ## Sommaire
 
 - [Fonctionnalités](#fonctionnalités)

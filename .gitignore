@@ -22,10 +22,18 @@ config.json
 storage_state.json
 cookies*.json
 *.corrupt-*.json
+browser-profile-chrome/
+*.db
+*.db-wal
+*.db-shm
+
+# Compilation Rust
+rust/target/
 
 # Secrets
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 
