@@ -172,7 +172,15 @@ Puis, depuis le client MCP : `update_config({"webhook_url": "https://hook.eu1.ma
 
 Chaque événement (historique, simulation, envoi) est envoyé en POST JSON avec les en-têtes `X-Hellowork-Event-Id`, `X-Hellowork-Timestamp` et `X-Hellowork-Signature: sha256=<HMAC-SHA256 de "horodatage.corps">`. Le récepteur doit refuser une signature fausse ou un horodatage de plus de 5 minutes. Trois tentatives sont faites en cas d'échec.
 
-Make Custom App, agent local, Lusha, Hunter, Gmail et Composio : non intégrés (voir MIGRATION.md, section 6). Hellowork MCP fonctionne sans eux.
+### App Make (Custom App)
+
+Facultative. Elle appelle le serveur en mode HTTP (Render) : il faut donc un serveur déployé et un jeton d'accès. La définition complète est dans [integrations/make/hellowork-app.json](../integrations/make/hellowork-app.json) : connexion, partie commune (`base`) et 11 modules (Search Jobs, Get Job Details, Score Jobs, Prepare Application, Submit Application, Get Application Status, Get Redirect Information, Get History, Export Results, Get Authentication Status, Answer Recruiter Question).
+
+Pour la créer : dans Make, Custom Apps, créer une app, puis copier la section `base`, la connexion (type Basic, avec ses `parameters` et son `api`) et chaque module. La communication d'un module est celle de `module_communication`, où `TOOL` est remplacé par le champ `tool` du module ; un module de type Search ajoute son champ `response`. Dans un scénario, la connexion demande l'adresse du serveur (sans / final) et le jeton.
+
+Chaque module fait un seul appel `POST /mcp`, sans session (protocole MCP 2026-07-28), et reçoit une réponse JSON. Le jeton est masqué dans les journaux Make. Submit Application exige `user_confirmed` et le jeton de Prepare Application ; en mode HTTP rien n'est envoyé à Hellowork (état READY), l'envoi réel se fait en mode Local.
+
+Agent local, Lusha, Hunter, Gmail et Composio : non intégrés (voir MIGRATION.md, section 6). Hellowork MCP fonctionne sans eux.
 
 ## 7. Autres commandes
 

@@ -1,0 +1,243 @@
+{
+  "app": {
+    "name": "hellowork-mcp",
+    "label": "Hellowork MCP",
+    "description": "Recherche, analyse et suivi des offres Hellowork via votre serveur Hellowork MCP (mode HTTP).",
+    "theme": "#1D1D1B"
+  },
+  "base": {
+    "baseUrl": "{{connection.url}}",
+    "headers": {
+      "Authorization": "Bearer {{connection.token}}",
+      "Accept": "application/json, text/event-stream",
+      "MCP-Protocol-Version": "2026-07-28",
+      "Mcp-Method": "tools/call"
+    },
+    "response": {
+      "valid": "{{!body.error && !body.result.isError}}",
+      "error": { "message": "{{ifempty(body.error.message; body.result.content[1].text)}}" }
+    },
+    "log": { "sanitize": ["request.headers.authorization"] }
+  },
+  "connection": {
+    "type": "basic",
+    "label": "Serveur Hellowork MCP",
+    "parameters": [
+      { "name": "url", "type": "url", "label": "Adresse du serveur", "help": "Sans / final, ex. https://hellowork-mcp.onrender.com", "required": true },
+      { "name": "token", "type": "password", "label": "Jeton d'accès", "help": "Créé par : hellowork-mcp users add <nom>, ou défini dans HELLOWORK_USERS sur Render", "required": true }
+    ],
+    "api": {
+      "url": "{{parameters.url}}/mcp",
+      "method": "POST",
+      "headers": {
+        "Authorization": "Bearer {{parameters.token}}",
+        "Accept": "application/json, text/event-stream",
+        "MCP-Protocol-Version": "2026-07-28",
+        "Mcp-Method": "tools/call",
+        "Mcp-Name": "hellowork_status"
+      },
+      "body": {
+        "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": { "name": "hellowork_status", "arguments": {}, "_meta": { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}, "io.modelcontextprotocol/clientInfo": { "name": "make", "version": "2.0.0" } } }
+      },
+      "response": { "valid": "{{!body.error && !body.result.isError}}", "error": { "message": "{{ifempty(body.error.message; 'Jeton refusé ou serveur injoignable')}}" } },
+      "log": { "sanitize": ["request.headers.authorization"] }
+    }
+  },
+  "module_communication": {
+    "_comment": "Communication commune : remplacer TOOL par le champ tool du module. Les modules de type 9 (Search) ajoutent leur champ response (iterate).",
+    "url": "/mcp",
+    "method": "POST",
+    "headers": { "Mcp-Name": "TOOL" },
+    "body": {
+      "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+      "params": { "name": "TOOL", "arguments": "{{parameters}}", "_meta": { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}, "io.modelcontextprotocol/clientInfo": { "name": "make", "version": "2.0.0" } } }
+    },
+    "response": { "output": "{{body.result.structuredContent}}" }
+  },
+  "modules": [
+    {
+      "name": "searchJobs", "label": "Search Jobs", "typeId": 9, "tool": "search_offers",
+      "description": "Cherche des offres sur Hellowork. Retourne une offre par bundle.",
+      "response": { "iterate": "{{body.result.structuredContent.offers}}", "output": "{{item}}" },
+      "mappable_parameters": [
+        { "name": "keywords", "type": "text", "label": "Mots-clés" },
+        { "name": "location", "type": "text", "label": "Lieu" },
+        { "name": "target_role", "type": "text", "label": "Métier (si mots-clés vides)" },
+        { "name": "contracts", "type": "array", "label": "Contrats", "spec": { "type": "select", "options": [ { "label": "CDI", "value": "CDI" }, { "label": "CDD", "value": "CDD" }, { "label": "Intérim", "value": "Intérim" }, { "label": "Stage", "value": "Stage" }, { "label": "Alternance", "value": "Alternance" }, { "label": "Indépendant", "value": "Indépendant" } ] } },
+        { "name": "remote", "type": "array", "label": "Télétravail", "spec": { "type": "select", "options": [ { "label": "Complet", "value": "full" }, { "label": "Partiel", "value": "partial" }, { "label": "Occasionnel", "value": "occasional" }, { "label": "Aucun", "value": "none" } ] } },
+        { "name": "published_within", "type": "select", "label": "Publiée depuis", "options": [ { "label": "24 h", "value": "24h" }, { "label": "3 jours", "value": "3j" }, { "label": "7 jours", "value": "7j" }, { "label": "14 jours", "value": "14j" }, { "label": "30 jours", "value": "30j" } ] },
+        { "name": "salary_min", "type": "uinteger", "label": "Salaire annuel brut minimum" },
+        { "name": "radius_km", "type": "uinteger", "label": "Rayon (km)" },
+        { "name": "company", "type": "text", "label": "Entreprise" },
+        { "name": "sort", "type": "select", "label": "Tri", "options": [ { "label": "Pertinence", "value": "relevance" }, { "label": "Date", "value": "date" } ] },
+        { "name": "max_results", "type": "uinteger", "label": "Nombre maximum", "default": 30, "validate": { "min": 1, "max": 150 } },
+        { "name": "page", "type": "uinteger", "label": "Page", "default": 1 },
+        { "name": "only_with_salary", "type": "boolean", "label": "Seulement avec salaire", "default": false },
+        { "name": "include_processed", "type": "boolean", "label": "Inclure les offres déjà traitées", "default": true }
+      ],
+      "interface": [
+        { "name": "offer_id", "type": "text", "label": "Identifiant" },
+        { "name": "title", "type": "text", "label": "Intitulé" },
+        { "name": "company", "type": "text", "label": "Entreprise" },
+        { "name": "location", "type": "text", "label": "Lieu" },
+        { "name": "contract", "type": "text", "label": "Contrat" },
+        { "name": "remote", "type": "text", "label": "Télétravail" },
+        { "name": "salary", "type": "any", "label": "Salaire" },
+        { "name": "date_posted", "type": "date", "label": "Date de publication" },
+        { "name": "url", "type": "url", "label": "URL" },
+        { "name": "external_apply_url", "type": "url", "label": "Lien de candidature externe" },
+        { "name": "retrieved_at", "type": "date", "label": "Récupérée le" },
+        { "name": "source", "type": "text", "label": "Source" }
+      ]
+    },
+    {
+      "name": "getJobDetails", "label": "Get Job Details", "typeId": 4, "tool": "get_offer",
+      "description": "Détail complet d'une offre.",
+      "mappable_parameters": [ { "name": "offer_id", "type": "text", "label": "Identifiant de l'offre", "required": true } ],
+      "interface": [
+        { "name": "offer_id", "type": "text", "label": "Identifiant" },
+        { "name": "title", "type": "text", "label": "Intitulé" },
+        { "name": "company", "type": "text", "label": "Entreprise" },
+        { "name": "location", "type": "text", "label": "Lieu" },
+        { "name": "contract", "type": "text", "label": "Contrat" },
+        { "name": "salary", "type": "any", "label": "Salaire" },
+        { "name": "date_posted", "type": "date", "label": "Date de publication" },
+        { "name": "description", "type": "text", "label": "Description" },
+        { "name": "skills", "type": "array", "label": "Compétences", "spec": { "type": "text" } },
+        { "name": "url", "type": "url", "label": "URL" },
+        { "name": "external_apply_url", "type": "url", "label": "Lien de candidature externe" },
+        { "name": "available", "type": "boolean", "label": "Disponible" },
+        { "name": "keyword_check", "type": "any", "label": "Mots-clés requis et exclus" }
+      ]
+    },
+    {
+      "name": "scoreJobs", "label": "Score Jobs", "typeId": 4, "tool": "analyze_offers",
+      "description": "Score sur 100 expliqué (raisons, alertes) et décision pour 1 à 20 offres. Sert aussi de recommandations.",
+      "mappable_parameters": [
+        { "name": "offer_ids", "type": "array", "label": "Identifiants d'offre", "spec": { "type": "text" }, "required": true },
+        { "name": "include_description", "type": "boolean", "label": "Inclure la description", "default": false }
+      ],
+      "interface": [ { "name": "summary", "type": "any", "label": "Synthèse (relevant, review, not_relevant)" }, { "name": "results", "type": "array", "label": "Résultats" } ]
+    },
+    {
+      "name": "prepareApplication", "label": "Prepare Application", "typeId": 4, "tool": "prepare_application",
+      "description": "Vérifie les garde-fous et prépare une candidature. Rien n'est envoyé. Retourne un jeton de confirmation valable 15 minutes.",
+      "mappable_parameters": [
+        { "name": "offer_id", "type": "text", "label": "Identifiant de l'offre", "required": true },
+        { "name": "message", "type": "text", "label": "Message au recruteur", "multiline": true, "validate": { "max": 2900 } },
+        { "name": "idempotency_key", "type": "text", "label": "Clé d'idempotence" }
+      ],
+      "interface": [
+        { "name": "allowed", "type": "boolean", "label": "Autorisée" },
+        { "name": "decision", "type": "text", "label": "Décision" },
+        { "name": "checks", "type": "array", "label": "Contrôles" },
+        { "name": "dry_run", "type": "boolean", "label": "Simulation" },
+        { "name": "confirmation_token", "type": "text", "label": "Jeton de confirmation" },
+        { "name": "idempotency_key", "type": "text", "label": "Clé d'idempotence" },
+        { "name": "next_steps", "type": "text", "label": "Étapes suivantes" }
+      ]
+    },
+    {
+      "name": "submitApplication", "label": "Submit Application", "typeId": 4, "tool": "submit_application",
+      "description": "Termine une candidature préparée, seulement après validation explicite de l'utilisateur. En mode HTTP le serveur reste en simulation (état READY) : l'envoi réel se fait depuis le mode Local.",
+      "mappable_parameters": [
+        { "name": "offer_id", "type": "text", "label": "Identifiant de l'offre", "required": true },
+        { "name": "confirmation_token", "type": "text", "label": "Jeton de confirmation", "required": true },
+        { "name": "user_confirmed", "type": "boolean", "label": "Envoi validé par l'utilisateur", "required": true, "default": false },
+        { "name": "message", "type": "text", "label": "Message validé (identique à la préparation)", "multiline": true },
+        { "name": "idempotency_key", "type": "text", "label": "Clé d'idempotence" }
+      ],
+      "interface": [
+        { "name": "application_sent", "type": "boolean", "label": "Envoyée (confirmée par Hellowork)" },
+        { "name": "application_state", "type": "text", "label": "État" },
+        { "name": "status", "type": "text", "label": "Statut" },
+        { "name": "details", "type": "text", "label": "Détails" }
+      ]
+    },
+    {
+      "name": "getApplicationStatus", "label": "Get Application Status", "typeId": 9, "tool": "list_applications",
+      "description": "Liste les candidatures et leur état.",
+      "response": { "iterate": "{{body.result.structuredContent.applications}}", "output": "{{item}}" },
+      "mappable_parameters": [ { "name": "state", "type": "select", "label": "État", "options": [ { "label": "DRAFT", "value": "DRAFT" }, { "label": "READY", "value": "READY" }, { "label": "PENDING_CONFIRMATION", "value": "PENDING_CONFIRMATION" }, { "label": "SUBMITTED", "value": "SUBMITTED" }, { "label": "FAILED", "value": "FAILED" }, { "label": "REJECTED", "value": "REJECTED" }, { "label": "WITHDRAWN", "value": "WITHDRAWN" } ] } ],
+      "interface": [
+        { "name": "offer_id", "type": "text", "label": "Offre" },
+        { "name": "title", "type": "text", "label": "Intitulé" },
+        { "name": "company", "type": "text", "label": "Entreprise" },
+        { "name": "state", "type": "text", "label": "État" },
+        { "name": "details", "type": "text", "label": "Détails" },
+        { "name": "idempotency_key", "type": "text", "label": "Clé d'idempotence" },
+        { "name": "created", "type": "date", "label": "Créée le" },
+        { "name": "updated", "type": "date", "label": "Mise à jour" }
+      ]
+    },
+    {
+      "name": "getRedirectInformation", "label": "Get Redirect Information", "typeId": 4, "tool": "classify_external_url",
+      "description": "Classe un lien externe (ATS, site carrière, job board, autre). Un domaine inconnu n'est jamais présenté comme site officiel.",
+      "mappable_parameters": [ { "name": "url", "type": "url", "label": "URL", "required": true }, { "name": "resolve", "type": "boolean", "label": "Suivre les redirections", "default": false } ],
+      "interface": [
+        { "name": "url", "type": "url", "label": "URL initiale" },
+        { "name": "category", "type": "text", "label": "Type de destination" },
+        { "name": "category_label", "type": "text", "label": "Type (libellé)" },
+        { "name": "final_url", "type": "url", "label": "URL finale" },
+        { "name": "final_category", "type": "text", "label": "Type de l'URL finale" },
+        { "name": "domain", "type": "text", "label": "Domaine" },
+        { "name": "check_status", "type": "text", "label": "Vérification" }
+      ]
+    },
+    {
+      "name": "getHistory", "label": "Get History", "typeId": 9, "tool": "get_history",
+      "description": "Historique des opérations.",
+      "response": { "iterate": "{{body.result.structuredContent.events}}", "output": "{{item}}" },
+      "mappable_parameters": [
+        { "name": "limit", "type": "uinteger", "label": "Nombre", "default": 50, "validate": { "min": 1, "max": 1000 } },
+        { "name": "event", "type": "select", "label": "Type d'événement", "options": [ { "label": "detected", "value": "detected" }, { "label": "analyzed", "value": "analyzed" }, { "label": "rejected", "value": "rejected" }, { "label": "selected", "value": "selected" }, { "label": "simulated", "value": "simulated" }, { "label": "applied", "value": "applied" }, { "label": "external_redirect", "value": "external_redirect" }, { "label": "error", "value": "error" }, { "label": "manual_action_required", "value": "manual_action_required" } ] },
+        { "name": "offer_id", "type": "text", "label": "Offre" }
+      ],
+      "interface": [
+        { "name": "date", "type": "date", "label": "Date" },
+        { "name": "event", "type": "text", "label": "Événement" },
+        { "name": "label", "type": "text", "label": "Libellé" },
+        { "name": "offer_id", "type": "text", "label": "Offre" },
+        { "name": "title", "type": "text", "label": "Intitulé" },
+        { "name": "company", "type": "text", "label": "Entreprise" },
+        { "name": "url", "type": "url", "label": "URL" },
+        { "name": "score", "type": "number", "label": "Score" },
+        { "name": "details", "type": "text", "label": "Détails" }
+      ]
+    },
+    {
+      "name": "exportResults", "label": "Export Results", "typeId": 4, "tool": "export_data",
+      "description": "Export CSV ou Markdown. En mode HTTP le contenu est retourné dans la réponse.",
+      "mappable_parameters": [
+        { "name": "dataset", "type": "select", "label": "Données", "default": "offers", "options": [ { "label": "Offres", "value": "offers" }, { "label": "Historique", "value": "events" }, { "label": "Redirections", "value": "redirects" }, { "label": "Candidatures", "value": "applications" } ] },
+        { "name": "format", "type": "select", "label": "Format", "default": "csv", "options": [ { "label": "CSV", "value": "csv" }, { "label": "Markdown", "value": "markdown" } ] }
+      ],
+      "interface": [ { "name": "rows", "type": "number", "label": "Lignes" }, { "name": "format", "type": "text", "label": "Format" }, { "name": "content", "type": "text", "label": "Contenu" } ]
+    },
+    {
+      "name": "getAuthenticationStatus", "label": "Get Authentication Status", "typeId": 4, "tool": "check_session",
+      "description": "État de la session Hellowork. En mode HTTP : AUTH_UNAVAILABLE (la connexion Hellowork se fait en mode Local).",
+      "mappable_parameters": [],
+      "interface": [ { "name": "status", "type": "text", "label": "Statut" }, { "name": "authenticated", "type": "boolean", "label": "Connecté" }, { "name": "message", "type": "text", "label": "Message" }, { "name": "action_required", "type": "text", "label": "Action requise" } ]
+    },
+    {
+      "name": "answerRecruiter", "label": "Answer Recruiter Question", "typeId": 4, "tool": "recruiter_answer",
+      "description": "Rassemble les informations du profil utiles pour répondre à une question de recruteur, sans rien inventer (NEEDS_INFO si une information manque).",
+      "mappable_parameters": [ { "name": "question", "type": "text", "label": "Question", "required": true }, { "name": "offer_id", "type": "text", "label": "Offre" } ],
+      "interface": [
+        { "name": "status", "type": "text", "label": "READY ou NEEDS_INFO" },
+        { "name": "category", "type": "text", "label": "Type de question" },
+        { "name": "facts", "type": "array", "label": "Informations du profil", "spec": { "type": "text" } },
+        { "name": "missing_profile_field", "type": "text", "label": "Information manquante" },
+        { "name": "offer_context", "type": "any", "label": "Contexte de l'offre" },
+        { "name": "next_steps", "type": "text", "label": "Étapes suivantes" }
+      ]
+    }
+  ],
+  "groups": [
+    { "label": "Offres", "modules": ["searchJobs", "getJobDetails", "scoreJobs", "getRedirectInformation"] },
+    { "label": "Candidatures", "modules": ["prepareApplication", "submitApplication", "getApplicationStatus", "answerRecruiter"] },
+    { "label": "Suivi", "modules": ["getHistory", "exportResults", "getAuthenticationStatus"] }
+  ]
+}

@@ -96,6 +96,8 @@ async fn sync_import(State(s): State<HttpState>, axum::Extension(UserId(user)): 
 
 pub fn router(app: Arc<App>, opts: &HttpOptions) -> Router {
     let mut config = StreamableHttpServerConfig::default();
+    // Appels sans session (protocole 2026-07-28, utilisés par l'app Make) : réponse JSON simple au lieu d'un flux SSE.
+    config.json_response = true;
     let mut hosts = opts.allowed_hosts.clone();
     if let Ok(h) = std::env::var("RENDER_EXTERNAL_HOSTNAME") {
         hosts.push(h);

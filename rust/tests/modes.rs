@@ -293,6 +293,27 @@ async fn http_mode_auth_and_isolation() {
     assert_eq!(b.call("get_history", json!({})).await["structuredContent"]["count"], 0);
     assert_eq!(b.call("get_config", json!({})).await["structuredContent"]["config"]["locations"], json!([]));
 
+    // Appel en une seule requête, sans session (format de l'app Make) : réponse JSON simple, données de l'utilisateur du jeton.
+    let make_call = |token: &str| {
+        http.post(format!("{base}/mcp"))
+            .bearer_auth(token)
+            .header("Accept", "application/json, text/event-stream")
+            .header("MCP-Protocol-Version", "2026-07-28")
+            .header("Mcp-Method", "tools/call")
+            .header("Mcp-Name", "list_tracked_offers")
+            .json(&json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "list_tracked_offers", "arguments": {},
+                "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}, "io.modelcontextprotocol/clientInfo": {"name": "make", "version": "1"}}}}))
+            .send()
+    };
+    let r = make_call(&alice).await.unwrap();
+    assert_eq!(r.status(), 200);
+    assert!(r.headers()["content-type"].to_str().unwrap().starts_with("application/json"));
+    let v: Value = r.json().await.unwrap();
+    assert_eq!(v["result"]["structuredContent"]["count"], 1);
+    let v: Value = make_call(&bob).await.unwrap().json().await.unwrap();
+    assert_eq!(v["result"]["structuredContent"]["count"], 0);
+    assert_eq!(make_call("hw_faux").await.unwrap().status(), 401);
+
     // Révocation : le jeton d'Alice ne passe plus.
     assert!(cli(&dir, &["users", "revoke", "alice"]).await.0);
     let r = http.get(format!("{base}/api/sync?history=true&config=false")).bearer_auth(&alice).send().await.unwrap();
