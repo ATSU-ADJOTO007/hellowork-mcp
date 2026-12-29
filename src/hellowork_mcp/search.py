@@ -54,6 +54,17 @@ class HelloworkHTTPError(RuntimeError):
     pass
 
 
+def http_error(status: int, url: str) -> HelloworkHTTPError:
+    """Message pour l'utilisateur. Un refus (403, 429) n'est jamais contourné : on l'oriente vers son navigateur."""
+    if status in (403, 429):
+        return HelloworkHTTPError(
+            f"Hellowork refuse pour l'instant les lectures automatiques (HTTP {status}). "
+            f"Ouvrez cette page dans votre navigateur : {url} . "
+            "Vous pouvez aussi coller ici le texte d'une offre, ou réessayer plus tard."
+        )
+    return HelloworkHTTPError(f"Hellowork a répondu {status} pour {url}")
+
+
 def contract_code(contract: str) -> str:
     code = CONTRACT_CODES.get(normalize(contract)) or CONTRACT_CODES.get(contract.lower().strip())
     if not code:
@@ -137,7 +148,7 @@ class HelloworkClient:
             if response.status_code == 404:
                 break
             if response.status_code >= 400:
-                raise HelloworkHTTPError(f"Hellowork a répondu {response.status_code} pour {url}")
+                raise http_error(response.status_code, url)
             page_offers, page_total = parse_search_results(response.text)
             total = total if total is not None else page_total
             new = [o for o in page_offers if o.offer_id not in seen]
@@ -156,7 +167,7 @@ class HelloworkClient:
         if response.status_code in (404, 410):
             raise OfferUnavailableError(f"L'offre {offer_id} n'est plus disponible (HTTP {response.status_code}).")
         if response.status_code >= 400:
-            raise HelloworkHTTPError(f"Hellowork a répondu {response.status_code} pour {url}")
+            raise http_error(response.status_code, url)
         final_url = str(response.url)
         if "/emplois/" not in final_url:
             raise OfferUnavailableError(f"L'offre {offer_id} redirige vers {final_url} : elle n'est plus en ligne.")

@@ -1,4 +1,4 @@
-"""Configuration automatique de Claude Desktop (et Claude Code si présent).
+"""Configuration automatique de Claude Desktop (et de Claude Code et Codex si présents).
 
 Appelé par `hellowork-mcp --setup-claude` et par les scripts install.ps1 / install.sh.
 Le fichier existant est fusionné (les autres serveurs sont conservés) et une copie de sauvegarde est faite.
@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -117,6 +118,45 @@ def configure_claude_code(command: str | None = None) -> dict | None:
     }
 
 
+def configure_codex(command: str | None = None) -> dict | None:
+    """Ajoute le serveur à Codex (application, extension d'éditeur et CLI partagent ce fichier) s'il est installé."""
+    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+    if not home.is_dir():
+        return None
+    path = home / "config.toml"
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    line = f"command = {json.dumps(command or executable_path(), ensure_ascii=False)}"
+    header = f"[mcp_servers.{SERVER_NAME}]"
+    section = re.compile(rf"(?ms)^{re.escape(header)}[ \t]*$.*?(?=^\[|\Z)")
+    found = section.search(text)
+    if found:
+        block, replaced = re.subn(r"(?m)^command\s*=.*$", lambda _: line, found[0], count=1)
+        if not replaced:
+            block = found[0].replace(header, f"{header}\n{line}", 1)
+        new = text[: found.start()] + block + text[found.end() :]
+    else:
+        new = f"{text.rstrip()}\n\n{header}\n{line}\n".lstrip()
+    if sys.version_info >= (3, 11):
+        import tomllib
+
+        try:
+            tomllib.loads(new)
+        except tomllib.TOMLDecodeError as exc:
+            return {"client": "Codex", "ok": False, "details": f"{path} non modifié, contenu TOML inattendu : {exc}"}
+    backup = None
+    if text and new != text:
+        backup = path.with_name(f"{path.name}.bak-{datetime.now().strftime('%Y%m%d-%H%M%S')}")
+        shutil.copy2(path, backup)
+    path.write_text(new, encoding="utf-8")
+    return {
+        "client": "Codex",
+        "ok": True,
+        "config": str(path),
+        "backup": str(backup) if backup else None,
+        "next_step": "Fermer puis relancer Codex.",
+    }
+
+
 def setup_all(include_claude_code: bool = True) -> dict:
     command = executable_path()
     report = {"command": command, "clients": [configure_claude_desktop(command)]}
@@ -124,4 +164,7 @@ def setup_all(include_claude_code: bool = True) -> dict:
         code = configure_claude_code(command)
         if code:
             report["clients"].append(code)
+    codex = configure_codex(command)
+    if codex:
+        report["clients"].append(codex)
     return report

@@ -31,9 +31,12 @@ EXTENSIONS = {
     ".cfg",
     ".ini",
     ".html",
+    ".js",
+    ".mjs",
+    ".css",
 }
 NAMES = {"LICENSE", "CHANGELOG", "CONTRIBUTING", "SECURITY", "README"}
-SKIP_DIRS = {".git", ".venv", "venv", "env", "__pycache__", "node_modules", "dist", "build", ".pytest_cache", ".ruff_cache"}
+SKIP_DIRS = {".git", ".claude", ".venv", "venv", "env", "__pycache__", "node_modules", "dist", "build", ".pytest_cache", ".ruff_cache"}
 # Le cahier des charges d'origine cite volontairement les caractères interdits.
 SKIP_FILES = {"PROMPT DE DÉVELOPPEMENT COMPLET - H.md"}
 

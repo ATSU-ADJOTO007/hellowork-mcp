@@ -3,7 +3,7 @@
 #   curl -LsSf https://raw.githubusercontent.com/ATSU-ADJOTO007/hellowork-mcp/main/install.sh | sh
 #
 # Étapes : uv (gestionnaire Python d'Astral, sans sudo), Hellowork MCP, navigateur Chromium,
-# puis ajout automatique dans Claude Desktop (et Claude Code s'il est installé).
+# puis ajout automatique dans Claude Desktop (et Claude Code et Codex s'ils sont installés).
 set -eu
 
 SOURCE="${HELLOWORK_MCP_SOURCE:-https://github.com/ATSU-ADJOTO007/hellowork-mcp/archive/refs/heads/main.zip}"
@@ -28,9 +28,9 @@ if [ "$(uname)" = "Linux" ]; then
     echo "Linux : si Chromium ne démarre pas, lancer : sudo \"$(uv tool dir)/hellowork-mcp/bin/python\" -m playwright install-deps chromium"
 fi
 
-step 4 "Ajout dans Claude Desktop"
+step 4 "Ajout dans Claude Desktop, Claude Code et Codex"
 "$EXE" --setup-claude
 
 printf '\nInstallation terminée.\n'
-echo "Quittez complètement Claude Desktop (Claude > Quitter Claude), puis relancez-le."
+echo "Quittez complètement Claude Desktop (Claude > Quitter Claude) et Codex si vous l'utilisez, puis relancez-les."
 echo "Essayez ensuite : « Cherche des offres de développeur Python à Lyon sur Hellowork »."

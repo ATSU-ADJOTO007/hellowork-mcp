@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Assistant Hellowork</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <header>
+    <img src="icons/48.png" alt="" width="28" height="28">
+    <h1>Assistant Hellowork</h1>
+    <button id="login" class="link" type="button">Se connecter à Hellowork</button>
+  </header>
+
+  <main>
+    <section id="offer" hidden>
+      <h2 id="offer-title"></h2>
+      <p id="offer-facts"></p>
+      <button id="analyse" type="button">Cette offre est-elle pour moi ?</button>
+      <button id="letter" class="secondary" type="button">M'aider à écrire ma candidature</button>
+      <button id="save" class="secondary" type="button">Enregistrer cette offre</button>
+      <label class="inline">Répondre avec
+        <select id="assistant">
+          <option value="claude">Claude</option>
+          <option value="chatgpt">ChatGPT</option>
+        </select>
+      </label>
+      <p class="hint">Le texte de l'offre est envoyé à l'assistant choisi. S'il s'ouvre vide, collez avec Ctrl+V (Cmd+V sur Mac).</p>
+    </section>
+
+    <form id="search">
+      <h2>Trouver une offre</h2>
+      <label>Métier ou mot-clé <input name="k" required placeholder="Vendeur, comptable..."></label>
+      <label>Ville <input name="l" placeholder="Lyon"></label>
+      <button type="submit">Chercher sur Hellowork</button>
+      <p class="hint">Ouvrez ensuite une offre, puis cliquez de nouveau sur cette extension.</p>
+    </form>
+
+    <section>
+      <h2>Mes offres <span id="count"></span></h2>
+      <p id="empty" class="hint">Aucune offre enregistrée pour l'instant.</p>
+      <ul id="saved"></ul>
+      <button id="export" class="link" type="button" hidden>Télécharger la liste pour Excel</button>
+    </section>
+  </main>
+
+  <p id="message" role="status"></p>
+  <footer>Projet indépendant, non affilié à Hellowork.</footer>
+</body>
+</html>

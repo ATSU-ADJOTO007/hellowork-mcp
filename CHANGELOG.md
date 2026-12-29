@@ -2,6 +2,19 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [2.1.0] - 2026-12-29
+
+### Ajouté
+
+- Extension Claude Desktop pour Windows (`.mcpb`) : installation par double-clic, sans terminal ni clé API.
+- Extension de navigateur pour Chrome, Edge et Firefox : analyse d'une offre avec Claude ou ChatGPT, aide à la candidature, suivi local et export pour Excel.
+- `hellowork-mcp --setup-claude` et les scripts d'installation configurent aussi Codex s'il est installé.
+- `scripts/build_extensions.py` fabrique les trois paquets dans `dist/`.
+
+### Modifié
+
+- Quand Hellowork refuse les lectures automatiques (403 ou 429), le message explique quoi faire au lieu d'afficher seulement le code.
+
 ## [1.1.0] - 2026-11-23
 
 ### Ajouté

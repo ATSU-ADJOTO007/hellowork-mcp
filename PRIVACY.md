@@ -1,6 +1,6 @@
 # Politique de confidentialité de Hellowork MCP
 
-Dernière mise à jour : 23 novembre 2026. S'applique à la version 1.1.0 et suivantes.
+Dernière mise à jour : 29 décembre 2026. S'applique à la version 1.1.0 et suivantes.
 
 Hellowork MCP est un logiciel open source (licence MIT) publié sur https://github.com/ATSU-ADJOTO007/hellowork-mcp. Il n'est pas affilié à Hellowork. Le développeur ne fait fonctionner aucun service central : chaque utilisateur exécute le serveur sur sa machine ou sur l'hébergement qu'il choisit, et il est seul responsable des données qui y sont conservées.
 
@@ -16,6 +16,10 @@ Hellowork MCP est un logiciel open source (licence MIT) publié sur https://gith
 | Message au recruteur | saisi par l'utilisateur | transmis à Hellowork uniquement lors d'un envoi réel validé, non conservé par le serveur | aucune conservation |
 
 Le serveur ne collecte pas : mot de passe, conversation avec l'assistant, mémoire ou fichiers de Claude, données d'analyse d'usage, identifiant publicitaire. Il ne contient aucun traceur et n'envoie aucune télémétrie.
+
+## Extension de navigateur
+
+L'extension lit l'offre affichée seulement quand vous cliquez sur son icône. La liste de vos offres et vos choix restent dans votre navigateur, jusqu'à ce que vous retiriez l'offre ou l'extension. Quand vous cliquez sur « Cette offre est-elle pour moi ? » ou « M'aider à écrire ma candidature », le texte de l'offre est envoyé à l'assistant choisi (Claude ou ChatGPT) et copié dans le presse-papiers. L'extension ne lit ni votre mot de passe, ni vos cookies, ni votre compte Hellowork.
 
 ## Destinataires
 

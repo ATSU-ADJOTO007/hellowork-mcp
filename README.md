@@ -50,9 +50,33 @@ Tests réellement exécutés pour la version 1.0.0 : Windows 11 avec Python 3.14
 
 ## Installation
 
-### Installation en une commande (recommandée)
+### Débutants : sans terminal et sans clé API
 
-Une seule ligne installe tout : Python (si besoin, sans droits administrateur), Hellowork MCP, le navigateur Chromium, puis ajoute le serveur dans Claude Desktop (et Claude Code s'il est installé).
+Les fichiers se téléchargent sur la page [Releases](https://github.com/ATSU-ADJOTO007/hellowork-mcp/releases).
+
+**Dans Claude Desktop (Windows)**
+
+1. Télécharger `hellowork-mcp-2.1.0-windows.mcpb`.
+2. Double-cliquer dessus, puis cliquer sur Installer dans Claude. Si rien ne s'ouvre : Claude > Paramètres > Extensions, puis y glisser le fichier.
+3. Écrire à Claude : « Cherche des offres de vendeur à Lyon sur Hellowork ».
+4. Pour postuler, écrire : « Connecte-moi à Hellowork ». La page de connexion de Hellowork s'ouvre et vous vous connectez vous-même. Le programme ne voit pas votre mot de passe.
+
+**Dans Chrome ou Edge**
+
+1. Télécharger `hellowork-extension-chrome-edge-1.0.0.zip`, puis clic droit > Extraire tout.
+2. Ouvrir `chrome://extensions` (ou `edge://extensions`) et activer le mode développeur.
+3. Cliquer sur « Charger l'extension non empaquetée » et choisir le dossier extrait. Garder ce dossier : le navigateur s'en sert.
+4. Ouvrir une offre Hellowork, puis cliquer sur l'icône « hw ».
+
+**Dans Firefox (140 ou plus récent)** : ouvrir `about:debugging#/runtime/this-firefox`, cliquer sur « Charger un module complémentaire temporaire » et choisir `hellowork-extension-firefox-1.0.0.zip`. Firefox la retire à sa fermeture : une installation durable demande une signature par Mozilla, pas encore faite.
+
+L'extension de navigateur ouvre Claude ou ChatGPT avec le texte de l'offre déjà écrit, et garde la liste de vos offres sur votre ordinateur. Elle fonctionne seule, sans le serveur MCP.
+
+> Hellowork peut refuser les lectures automatiques (erreur 403). La recherche depuis Claude, Codex ou Make s'arrête alors avec un message clair : ce refus n'est pas contourné. L'extension de navigateur reste utilisable, car c'est vous qui ouvrez la page.
+
+### Installation en une commande
+
+Une seule ligne installe tout : Python (si besoin, sans droits administrateur), Hellowork MCP, le navigateur Chromium, puis ajoute le serveur dans Claude Desktop (et dans Claude Code et Codex s'ils sont installés).
 
 **Windows** : ouvrir PowerShell (menu Démarrer > « PowerShell ») et coller :
 
@@ -68,7 +92,7 @@ curl -LsSf https://raw.githubusercontent.com/ATSU-ADJOTO007/hellowork-mcp/main/i
 
 Ensuite, quitter complètement Claude Desktop puis le relancer : les outils Hellowork apparaissent. Le script utilise [uv](https://docs.astral.sh/uv/) (Astral) pour gérer Python, conserve une copie de sauvegarde de `claude_desktop_config.json` avant de le modifier, et peut être relancé pour mettre à jour. Le code des scripts est lisible avant exécution : [install.ps1](install.ps1), [install.sh](install.sh).
 
-Commandes utiles après installation : `hellowork-mcp --check` (diagnostic), `hellowork-mcp --setup-claude` (reconfigurer Claude Desktop), `uv tool uninstall hellowork-mcp` (désinstaller).
+Commandes utiles après installation : `hellowork-mcp --check` (diagnostic), `hellowork-mcp --setup-claude` (reconfigurer Claude Desktop, Claude Code et Codex), `uv tool uninstall hellowork-mcp` (désinstaller).
 
 ### Installation manuelle
 
@@ -206,7 +230,7 @@ Puis exposer ce port en HTTPS : tunnel `cloudflared tunnel --url http://localhos
 - Nom : `Hellowork`
 - URL du serveur MCP : `https://votre-adresse/mcp-VOTRE-SECRET`
 
-En mode HTTP, la recherche, l'analyse, le score, l'historique et la préparation de candidature fonctionnent. Les outils qui ouvrent un navigateur (connexion, envoi réel, ouverture de lien) sont désactivés car ils agiraient sur la machine du serveur. Le serveur n'a pas d'authentification : le chemin secret est la seule protection, ne partagez pas l'URL. Guide complet : [docs/REMOTE.md](docs/REMOTE.md).
+En mode HTTP, la recherche, l'analyse, le score, l'historique et la préparation de candidature fonctionnent. Les outils qui ouvrent un navigateur (connexion, envoi réel, ouverture de lien) sont désactivés car ils agiraient sur la machine du serveur. La version Python n'a pas d'authentification : un chemin secret dans l'URL ne suffit pas à protéger des données personnelles. Pour un serveur accessible sur Internet, utiliser la version Rust, qui exige un jeton d'accès par utilisateur ([docs/RUST.md](docs/RUST.md)). Guide complet : [docs/REMOTE.md](docs/REMOTE.md).
 
 ## Utilisation
 

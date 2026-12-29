@@ -38,7 +38,7 @@ Journaux de Claude Desktop : `%APPDATA%\Claude\logs\` (Windows), `~/Library/Logs
 | Message | Signification |
 | --- | --- |
 | `StructureChangedError` | Les pages Hellowork ont changé. Les sélecteurs sont regroupés dans `src/hellowork_mcp/parsing.py`. Ouvrir une issue avec l'URL |
-| `Hellowork a répondu 403` ou `429` | Trop de requêtes ou blocage temporaire. Augmenter `request_delay_seconds` (par exemple 4) et réessayer plus tard |
+| `Hellowork refuse pour l'instant les lectures automatiques` (403 ou 429) | Le site demande une vérification réservée aux navigateurs. Elle n'est pas contournée. Ouvrir la page dans son navigateur (l'extension de navigateur fonctionne), ou réessayer plus tard |
 | `L'offre ... n'est plus disponible` | Offre expirée ou retirée |
 | `login_required: true` | Session expirée : lancer `hellowork_login` |
 | `manual_action_required` après `submit_application` | Hellowork demande une étape inconnue (CV, questionnaire). Terminer dans la fenêtre, puis vérifier « Mes candidatures » |

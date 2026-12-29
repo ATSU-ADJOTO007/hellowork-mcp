@@ -1,0 +1,26 @@
+{
+  "manifest_version": "0.3",
+  "name": "hellowork-mcp",
+  "display_name": "Hellowork MCP (non officiel)",
+  "version": "2.1.0",
+  "description": "Cherchez des offres Hellowork, comparez-les à votre profil et préparez vos candidatures dans Claude. Sans clé API.",
+  "long_description": "Après l'installation, demandez par exemple à Claude : « Cherche des offres de vendeur à Lyon sur Hellowork ».\n\nPour postuler, demandez « Connecte-moi à Hellowork » : la page de connexion officielle de Hellowork s'ouvre et vous vous connectez vous-même. L'extension ne demande ni clé API ni mot de passe.\n\nAucune candidature n'est envoyée sans votre accord, et le mode simulation est actif par défaut. Google Chrome ou Microsoft Edge est nécessaire pour la connexion.\n\nProjet indépendant, non affilié à Hellowork.",
+  "author": { "name": "ATSU-ADJOTO007", "url": "https://github.com/ATSU-ADJOTO007" },
+  "repository": { "type": "git", "url": "https://github.com/ATSU-ADJOTO007/hellowork-mcp" },
+  "homepage": "https://github.com/ATSU-ADJOTO007/hellowork-mcp",
+  "support": "https://github.com/ATSU-ADJOTO007/hellowork-mcp/issues",
+  "privacy_policies": ["https://github.com/ATSU-ADJOTO007/hellowork-mcp/blob/main/PRIVACY.md"],
+  "icon": "icon.png",
+  "license": "MIT",
+  "keywords": ["emploi", "candidature", "hellowork", "offres"],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/hellowork-mcp.exe",
+    "mcp_config": {
+      "command": "${__dirname}/server/hellowork-mcp.exe",
+      "args": ["start", "--mode", "local"]
+    }
+  },
+  "tools_generated": true,
+  "compatibility": { "platforms": ["win32"] }
+}

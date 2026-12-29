@@ -14,7 +14,7 @@ from pathlib import Path
 FORBIDDEN_PATHS = [
     re.compile(p)
     for p in (
-        r"(^|/)\.env($|\.)",
+        r"(^|/)\.env($|\.(?!example$))",
         r"(^|/)browser-profile/",
         r"(^|/)cookies?(\.json|\.txt|\.sqlite)?$",
         r"(^|/)history\.json$",

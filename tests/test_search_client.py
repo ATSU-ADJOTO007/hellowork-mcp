@@ -6,7 +6,13 @@ import httpx
 import pytest
 
 from hellowork_mcp.parsing import OfferUnavailableError
-from hellowork_mcp.search import HelloworkClient, HelloworkHTTPError, build_search_url, contract_code
+from hellowork_mcp.search import (
+    HelloworkClient,
+    HelloworkHTTPError,
+    build_search_url,
+    contract_code,
+    http_error,
+)
 
 
 def test_build_search_url():
@@ -95,3 +101,9 @@ def test_live_search_returns_offers():
         assert offer.title
     finally:
         client.close()
+
+
+def test_refusal_message_guides_the_user():
+    refused = str(http_error(403, "https://exemple.test/x"))
+    assert "votre navigateur" in refused and "https://exemple.test/x" in refused
+    assert str(http_error(500, "u")) == "Hellowork a répondu 500 pour u"

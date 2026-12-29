@@ -2,7 +2,7 @@
 #   irm https://raw.githubusercontent.com/ATSU-ADJOTO007/hellowork-mcp/main/install.ps1 | iex
 #
 # Étapes : uv (gestionnaire Python d'Astral, sans droits administrateur), Hellowork MCP,
-# navigateur Chromium, puis ajout automatique dans Claude Desktop (et Claude Code s'il est installé).
+# navigateur Chromium, puis ajout automatique dans Claude Desktop (et Claude Code et Codex s'ils sont installés).
 # Aucune donnée personnelle n'est demandée ni envoyée.
 
 & {
@@ -34,10 +34,10 @@
     Step 3 "Navigateur Chromium (environ 150 Mo, quelques minutes)"
     & $exe --install-browser; Check "téléchargement de Chromium"
 
-    Step 4 "Ajout dans Claude Desktop"
-    & $exe --setup-claude; Check "configuration de Claude Desktop"
+    Step 4 "Ajout dans Claude Desktop, Claude Code et Codex"
+    & $exe --setup-claude; Check "configuration des applications"
 
     Write-Host "`nInstallation terminée." -ForegroundColor Green
-    Write-Host "Quittez complètement Claude Desktop (clic droit sur son icône près de l'horloge > Quitter), puis relancez-le."
+    Write-Host "Quittez complètement Claude Desktop (clic droit sur son icône près de l'horloge > Quitter) et Codex si vous l'utilisez, puis relancez-les."
     Write-Host "Essayez ensuite : « Cherche des offres de développeur Python à Lyon sur Hellowork »."
 }

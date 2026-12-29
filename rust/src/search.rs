@@ -173,7 +173,7 @@ impl Client {
                 break;
             }
             if resp.status >= 400 {
-                return Err(HwError::Http(format!("Hellowork a répondu {} pour {url}", resp.status)));
+                return Err(http_error(resp.status, &url));
             }
             let (page_offers, page_total) = parse_search_results(&resp.body)?;
             total = total.or(page_total);
@@ -203,7 +203,7 @@ impl Client {
             return Err(HwError::Unavailable(format!("L'offre {offer_id} n'est plus disponible (HTTP {}).", resp.status)));
         }
         if resp.status >= 400 {
-            return Err(HwError::Http(format!("Hellowork a répondu {} pour {url}", resp.status)));
+            return Err(http_error(resp.status, &url));
         }
         if !resp.final_url.contains("/emplois/") {
             return Err(HwError::Unavailable(format!("L'offre {offer_id} redirige vers {} : elle n'est plus en ligne.", resp.final_url)));
@@ -212,9 +212,26 @@ impl Client {
     }
 }
 
+/// Message pour l'utilisateur. Un refus (403, 429) n'est jamais contourné : on l'oriente vers son navigateur.
+fn http_error(status: u16, url: &str) -> HwError {
+    HwError::Http(match status {
+        403 | 429 => format!(
+            "Hellowork refuse pour l'instant les lectures automatiques (HTTP {status}). Ouvrez cette page dans votre navigateur : {url} . Vous pouvez aussi coller ici le texte d'une offre, ou réessayer plus tard."
+        ),
+        _ => format!("Hellowork a répondu {status} pour {url}"),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn refusal_message_guides_the_user() {
+        let refused = http_error(403, "https://exemple.test/x").to_string();
+        assert!(refused.contains("votre navigateur") && refused.contains("https://exemple.test/x"));
+        assert_eq!(http_error(500, "u").to_string(), "Hellowork a répondu 500 pour u");
+    }
 
     #[test]
     fn urls() {

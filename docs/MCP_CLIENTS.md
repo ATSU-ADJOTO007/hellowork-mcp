@@ -23,6 +23,8 @@ claude.ai, Claude Desktop et l'application mobile acceptent un connecteur ajout�
 
 ## Claude Desktop
 
+Le plus simple sous Windows : double-cliquer sur le fichier `.mcpb` (voir le [README](../README.md#débutants--sans-terminal-et-sans-clé-api)). La configuration manuelle ci-dessous n'est alors pas nécessaire. Ne pas garder les deux, sinon les outils apparaissent en double.
+
 Fichier : Paramètres > Développeur > Modifier la configuration, ce qui ouvre `claude_desktop_config.json`.
 
 - Windows : `%APPDATA%\Claude\claude_desktop_config.json`

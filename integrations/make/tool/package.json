@@ -1,0 +1,19 @@
+{
+  "name": "hellowork-make-upload",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Envoi de l'app Make Hellowork MCP via @makehq/sdk. Outil de gestion local, pas du code exécuté par Make.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "plan": "node upload.mjs",
+    "check": "node upload.mjs --check",
+    "upload": "node upload.mjs --live",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@makehq/sdk": "1.8.1"
+  }
+}

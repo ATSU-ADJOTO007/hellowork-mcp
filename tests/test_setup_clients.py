@@ -54,7 +54,39 @@ def test_cli_setup_claude(config_file, monkeypatch, capsys):
 
     monkeypatch.setattr(setup_clients, "executable_path", lambda: "C:/x/hellowork-mcp.exe")
     monkeypatch.setattr(setup_clients, "configure_claude_code", lambda command=None: None)
+    monkeypatch.setenv("CODEX_HOME", str(config_file.parent / "absent"))
     assert main(["--setup-claude"]) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["clients"][0]["client"] == "Claude Desktop"
     assert json.loads(config_file.read_text(encoding="utf-8"))["mcpServers"]["hellowork"]["command"] == "C:/x/hellowork-mcp.exe"
+
+
+def test_codex_absent_is_left_alone(tmp_path, monkeypatch):
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "absent"))
+    assert setup_clients.configure_codex("x") is None
+    assert not (tmp_path / "absent").exists()
+
+
+def test_codex_keeps_other_settings_and_updates_command(tmp_path, monkeypatch):
+    tomllib = pytest.importorskip("tomllib")
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path))
+    config = tmp_path / "config.toml"
+    config.write_text('model = "gpt"\n\n[mcp_servers.autre]\ncommand = "autre"\n', encoding="utf-8")
+    first = setup_clients.configure_codex("C:\\Élodie\\hellowork-mcp.exe")
+    assert first["ok"] and first["backup"]
+    config.write_text(config.read_text(encoding="utf-8") + 'args = ["-x"]\n\n[profiles.p]\nmodel = "o"\n', encoding="utf-8")
+    setup_clients.configure_codex("D:\\new\\hellowork-mcp.exe")
+    data = tomllib.loads(config.read_text(encoding="utf-8"))
+    assert data["model"] == "gpt" and data["profiles"] == {"p": {"model": "o"}}
+    assert data["mcp_servers"] == {
+        "autre": {"command": "autre"},
+        "hellowork": {"command": "D:\\new\\hellowork-mcp.exe", "args": ["-x"]},
+    }
+
+
+def test_codex_invalid_toml_is_not_overwritten(tmp_path, monkeypatch):
+    pytest.importorskip("tomllib")
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path))
+    (tmp_path / "config.toml").write_text("cassé = = 1", encoding="utf-8")
+    assert setup_clients.configure_codex("x")["ok"] is False
+    assert (tmp_path / "config.toml").read_text(encoding="utf-8") == "cassé = = 1"

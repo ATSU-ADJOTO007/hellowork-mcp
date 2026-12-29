@@ -30,7 +30,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--setup-claude",
         action="store_true",
-        help="Ajoute ce serveur à Claude Desktop (et à Claude Code s'il est installé), puis quitte.",
+        help="Ajoute ce serveur à Claude Desktop (et à Claude Code et Codex s'ils sont installés), puis quitte.",
     )
     parser.add_argument("--log-level", default="WARNING", help="Niveau de log sur stderr (DEBUG, INFO, WARNING).")
     http = parser.add_argument_group("mode HTTP (connecteur distant par URL)")
