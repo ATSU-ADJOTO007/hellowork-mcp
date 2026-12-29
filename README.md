@@ -68,6 +68,8 @@ Les fichiers se téléchargent sur la page [Releases](https://github.com/ATSU-AD
 3. Cliquer sur « Charger l'extension non empaquetée » et choisir le dossier extrait. Garder ce dossier : le navigateur s'en sert.
 4. Ouvrir une offre Hellowork, puis cliquer sur l'icône « hw ».
 
+La version 1.0.1 a été envoyée à la boutique d'extensions de Microsoft Edge le 29 décembre 2026. Elle est en cours d'examen et n'y est pas encore disponible.
+
 **Dans Firefox (140 ou plus récent)** : ouvrir `about:debugging#/runtime/this-firefox`, cliquer sur « Charger un module complémentaire temporaire » et choisir `hellowork-extension-firefox-1.0.0.zip`. Firefox la retire à sa fermeture : une installation durable demande une signature par Mozilla, pas encore faite.
 
 L'extension de navigateur ouvre Claude ou ChatGPT avec le texte de l'offre déjà écrit, et garde la liste de vos offres sur votre ordinateur. Elle fonctionne seule, sans le serveur MCP.

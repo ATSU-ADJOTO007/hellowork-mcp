@@ -1,0 +1,8 @@
+{
+  "name": {
+    "message": "Assistant pour Hellowork (non officiel)"
+  },
+  "description": {
+    "message": "Analysez une offre Hellowork avec Claude ou ChatGPT et suivez vos candidatures. Sans clé API, sans compte supplémentaire."
+  }
+}

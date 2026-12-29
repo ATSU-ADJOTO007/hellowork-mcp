@@ -2,6 +2,12 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Modifié
+
+- Extension de navigateur 1.0.1 : le français est déclaré comme langue de l'extension et le nom court, trop long pour Edge, est retiré. Son fonctionnement ne change pas.
+
 ## [2.1.0] - 2026-12-29
 
 ### Ajouté
