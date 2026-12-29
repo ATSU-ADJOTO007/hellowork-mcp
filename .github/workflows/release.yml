@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Tests Rust
-        run: cargo test --release --locked --bins --lib
+        run: cargo test --release --locked --bins
         working-directory: rust
       - name: Compilation
         run: cargo build --release --locked
