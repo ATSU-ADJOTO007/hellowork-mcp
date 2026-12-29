@@ -1,0 +1,39 @@
+name: Paquets de la release
+
+# À lancer après avoir créé la release en brouillon : fabrique les paquets et les y dépose.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag de la release (exemple v2.1.0)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  paquets:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests Rust
+        run: cargo test --release --locked --bins --lib
+        working-directory: rust
+      - name: Compilation
+        run: cargo build --release --locked
+        working-directory: rust
+      - name: Paquets et empreintes
+        shell: bash
+        run: |
+          python scripts/build_extensions.py
+          rust/target/release/hellowork-mcp.exe --version
+          (cd dist && sha256sum * | tee SHA256SUMS.txt)
+      - name: Dépôt dans la release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release upload "$TAG" dist/* --clobber
