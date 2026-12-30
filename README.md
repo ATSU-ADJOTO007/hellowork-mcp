@@ -61,14 +61,14 @@ Les fichiers se téléchargent sur la page [Releases](https://github.com/ATSU-AD
 3. Écrire à Claude : « Cherche des offres de vendeur à Lyon sur Hellowork ».
 4. Pour postuler, écrire : « Connecte-moi à Hellowork ». La page de connexion de Hellowork s'ouvre et vous vous connectez vous-même. Le programme ne voit pas votre mot de passe.
 
-**Dans Chrome ou Edge**
+**Dans Edge** : ouvrir [la page de l'extension](https://microsoftedge.microsoft.com/addons/detail/hebpjkjbbnmcgmkginhbepaajheknfjo) dans la boutique Microsoft Edge et cliquer sur « Obtenir ». Ouvrir ensuite une offre Hellowork, puis cliquer sur l'icône « hw ».
+
+**Dans Chrome**
 
 1. Télécharger `hellowork-extension-chrome-edge-1.0.0.zip`, puis clic droit > Extraire tout.
-2. Ouvrir `chrome://extensions` (ou `edge://extensions`) et activer le mode développeur.
+2. Ouvrir `chrome://extensions` et activer le mode développeur.
 3. Cliquer sur « Charger l'extension non empaquetée » et choisir le dossier extrait. Garder ce dossier : le navigateur s'en sert.
 4. Ouvrir une offre Hellowork, puis cliquer sur l'icône « hw ».
-
-La version 1.0.1 a été envoyée à la boutique d'extensions de Microsoft Edge le 29 décembre 2026. Elle est en cours d'examen et n'y est pas encore disponible.
 
 **Dans Firefox (140 ou plus récent)** : ouvrir `about:debugging#/runtime/this-firefox`, cliquer sur « Charger un module complémentaire temporaire » et choisir `hellowork-extension-firefox-1.0.0.zip`. Firefox la retire à sa fermeture : une installation durable demande une signature par Mozilla, pas encore faite.
 

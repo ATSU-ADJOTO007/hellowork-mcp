@@ -4,6 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## [Non publié]
 
+### Ajouté
+
+- L'extension de navigateur est disponible dans la [boutique Microsoft Edge](https://microsoftedge.microsoft.com/addons/detail/hebpjkjbbnmcgmkginhbepaajheknfjo).
+
 ### Modifié
 
 - Extension de navigateur 1.0.1 : le français est déclaré comme langue de l'extension et le nom court, trop long pour Edge, est retiré. Son fonctionnement ne change pas.
